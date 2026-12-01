@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <h1>{{ page_title }}</h1>
+      <div class="user-controls">
+        <span>Logged in as <strong>{{ username }}</strong></span>
+        <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+          <button type="submit" class="btn-secondary">Log Out</button>
+        </form>
+      </div>
+    </div>
+
+    <form method="POST" class="task-form">
+      <input type="text" name="title" placeholder="New task title" required>
+      <input type="text" name="due" placeholder="Due date (e.g. Dec 5)">
+      <select name="status">
+        <option value="Pending">Pending</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Done">Done</option>
+      </select>
+      <button type="submit">Add Task</button>
+    </form>
+
+    <ul class="task-list">
+      {% for task in tasks %}
+        <li class="task-item">
+          <div>
+            <strong>{{ task.title }}</strong>
+            <span class="task-meta">Due: {{ task.due }} &bull; Status: {{ task.status }}</span>
+          </div>
+          <div class="task-actions">
+            <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}" class="inline-form">
+              <button type="submit">
+                {% if task.status == "Done" %}Mark Pending{% else %}Mark Done{% endif %}
+              </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}" class="inline-form">
+              <button type="submit" class="btn-danger">Delete</button>
+            </form>
+          </div>
+        </li>
+      {% else %}
+        <li class="task-item">No tasks yet — add your first task above!</li>
+      {% endfor %}
+    </ul>
+  </div>
+</body>
+</html>
